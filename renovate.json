@@ -7,6 +7,10 @@
     ":approveMajorUpdates",
     "security:minimumReleaseAgeNpm"
   ],
+  "vulnerabilityAlerts": {
+    "description": "A security fix skips the three days, so a person merges it.",
+    "automerge": false
+  },
   "packageRules": [
     {
       "description": "A person merges updates to workflows and to security or credential files.",
