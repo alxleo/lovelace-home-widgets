@@ -1,6 +1,20 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "config:recommended",
+    ":automergeMinor",
+    ":automergeDigest",
+    ":approveMajorUpdates",
+    "security:minimumReleaseAgeNpm"
+  ],
+  "packageRules": [
+    {
+      "description": "A person merges updates to workflows and to security or credential files.",
+      "matchFileNames": [
+        ".github/**",
+        "/(^|[._/-])(security|secrets?|credentials?|tokens?|keys?|passwords?|auth|env|npmrc)([._/-]|$)/i"
+      ],
+      "automerge": false
+    }
   ]
 }
