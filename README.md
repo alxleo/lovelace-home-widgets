@@ -10,7 +10,7 @@ Visual changes require the human owner's explicit approval of comparable before/
 
 Add `https://github.com/alxleo/lovelace-home-widgets` as a HACS custom repository in the Dashboard category, then install **ALX Home Widgets**. Pin `v0.1.0` when reproducible installations are required.
 
-The first stable release was promoted only after the consuming Home Assistant deployment proved the timed-away start/cancel journey and physical receiver readback. For local evaluation, run `npm run preview` and open `http://127.0.0.1:4173/preview/`.
+For local evaluation, run `npm run preview` and open `http://127.0.0.1:4173/preview/`.
 
 The bundle registers:
 

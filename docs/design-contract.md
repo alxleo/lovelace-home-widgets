@@ -13,7 +13,7 @@ This is the current reusable contract. Replace a rule when measured real-device 
 | Privacy | Public widget notes use fictional fixtures. Real household captures belong only in the private consuming repository's release notes; their documentation backing files are outside frontend/runtime assets. |
 | Rollback | An explicit request to restore a previous design authorizes that scoped restoration. Preserve subsequent device, integration and membership repairs; do not use rollback as another redesign. |
 
-The household Lights baseline is the earlier Bubble Card controls with existing room grouping and room-only scenes. The ALX light-row component contract below describes an available implementation, not approval to replace that baseline.
+The household Lights baseline is the Bubble Card controls with existing room grouping and room-only scenes. The ALX light-row component contract below describes an available implementation, not approval to replace that baseline.
 
 ## Shared interaction principles
 
@@ -35,12 +35,12 @@ Paused   Until Tue 15:47              [Resume schedule]
 | Report reality | Distinguish draft, requested and reported state. A service reply is not physical confirmation. Unknown, unavailable, fault and inconsistent state remain explicit; never show a fabricated successful mode or active scene. |
 | Reuse the native owner | Prefer existing components, entity capabilities, theme variables and backend actions. Add a component only when the user can forget an existing responsibility; keep household policy and identifiers outside this public bundle. |
 
-| Representative path from the resting view | Earlier interaction | Required path |
-| --- | --- | --- |
-| Dim an individual light in a room | Open room → open bulb details → adjust (3 interactions) | Expand members if hidden → named brightness bar (2); an already visible light needs 1 gesture |
-| Pause for 30 minutes | Open picker → choose 30 m → Apply (3 taps) | Tap 30 m (1 tap) |
-| Pause for the default hour | Open picker → Apply (2 taps) | Tap 1 h (1 tap) |
-| Use a rare exact pause duration | Reveal duration → enter minutes → Apply | Custom → exact minutes → Apply, all inline |
+| Representative path from the resting view | Required path |
+| --- | --- |
+| Dim an individual light in a room | Expand members if hidden → named brightness bar (2 interactions); an already visible light needs 1 gesture |
+| Pause for 30 minutes | Tap 30 m (1 tap) |
+| Pause for the default hour | Tap 1 h (1 tap) |
+| Use a rare exact pause duration | Custom → exact minutes → Apply, all inline |
 
 These principles govern every widget change. The examples describe interaction structure, not extra headings to copy into the interface. Verify a representative real path, including action count and reported outcome, rather than accepting a compact screenshot that still requires repeated navigation.
 
@@ -147,7 +147,7 @@ Until Sun 15:47
 
 | Release check | Policy |
 | --- | --- |
-| Dependency audit | Report every severity; fail CI and release for moderate, high or critical findings. The current low-severity [deepmerge advisory](https://github.com/advisories/GHSA-gcqx-w48m-w2h4) has no patched release and affects the existing build resolver. It remains visible in audit output. |
+| Dependency audit | Report every severity; fail CI and release for moderate, high or critical findings. |
 
 - The deterministic preview covers dark day history, light week history, the inline Away and pause pickers, exact duration, active/resume, backend fault/recovery, and action failure at 390 x 844. It also covers the PC power picker, live countdown, mismatch, and refused actions.
 - Approved before/after screenshots are rendered inline in release notes, not attached as image assets. Keep private household captures out of this public repository and out of the frontend bundle.
