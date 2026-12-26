@@ -8,7 +8,7 @@ Visual changes require the human owner's explicit approval of comparable before/
 
 ## Install
 
-Add `https://github.com/alxleo/lovelace-home-widgets` as a HACS custom repository in the Dashboard category, then install **ALX Home Widgets**. Pin `v0.1.0` when reproducible installations are required.
+Add `https://github.com/alxleo/lovelace-home-widgets` as a HACS custom repository in the Dashboard category, then install **ALX Home Widgets**. Pin the [latest stable release](https://github.com/alxleo/lovelace-home-widgets/releases/latest) when reproducible installations are required.
 
 For local evaluation, run `npm run preview` and open `http://127.0.0.1:4173/preview/`.
 
@@ -53,4 +53,4 @@ npm run check
 npm run preview
 ```
 
-Open `http://127.0.0.1:4173/preview/` or append `?view=lights` for light rows or `?view=pause` for the inline heating-pause fixture. Set `WIDGET_PREVIEW_PORT` when another preview already owns4173. Source comparisons are reproducible via `npm run sources:fetch` and `npm run sources:search -- "getConfigElement"`.
+Open `http://127.0.0.1:4173/preview/` or append `?view=lights` for light rows or `?view=pause` for the inline heating-pause fixture. Set `WIDGET_PREVIEW_PORT` when another preview already owns 4173. Source comparisons are reproducible via `npm run sources:fetch` and `npm run sources:search -- "getConfigElement"`.
