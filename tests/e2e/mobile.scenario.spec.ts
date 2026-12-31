@@ -194,7 +194,7 @@ test("scenario: timed away offers inline presets, an approximate scrubber, one a
   await picker.getByRole("button", { name: "8h 30m" }).click();
   await picker.getByRole("button", { name: "Apply away" }).click();
   await expect(card.getByRole("heading", { name: "Away", exact: true })).toBeVisible();
-  await expect(card.locator(".copy span")).toContainText("Until");
+  await expect(card.locator(".copy span")).toContainText("until");
   expect(await page.evaluate(() => window.previewCalls.at(-1))).toMatchObject({
     domain: "script", service: "example_apply_timed_away", data: { duration_minutes: 510 },
   });
@@ -290,7 +290,7 @@ test("scenario: resting pause presets act in one tap while custom duration stays
   await expect(card.getByText("Applying pause and confirming heating")).toBeVisible();
   await page.evaluate(() => window.previewSetAwayState("Paused", "active", new Date(Date.now() + 15 * 60000).toISOString()));
   await expect(card.getByRole("heading", { name: "Heating paused" })).toBeVisible();
-  await expect(card.locator(".copy span")).toContainText("Until");
+  await expect(card.locator(".copy span")).toContainText("until");
   const rooms = page.locator("alx-heating-history-card .room");
   await expect(rooms.first().locator(".set-value strong")).toHaveText("Off");
   await expect(rooms.first().locator(".now strong")).toHaveText("21.4°C");
@@ -321,6 +321,37 @@ test("scenario: resting pause presets act in one tap while custom duration stays
   await page.evaluate(() => window.previewSetAwayState("Paused", "paused"));
   await expect(card.getByRole("alert")).toContainText("Heating state mismatch");
   expect(browserErrors).toEqual([]);
+});
+
+test("scenario: an active pause counts down without claiming that heating resumed", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-08-30T14:00:00Z") });
+  await page.goto("/preview/?view=pause");
+  const card = page.locator("alx-timed-away-card");
+  const left = card.locator(".left");
+  await page.clock.pauseAt(new Date("2026-08-30T14:01:00Z"));
+  await page.evaluate(() => window.previewSetAwayState("Paused", "active", "2026-08-30T14:16:00Z"));
+  await expect(left).toHaveText("15m 00s left");
+  await page.clock.runFor(28_000);
+  await expect(left).toHaveText("14m 32s left");
+  const end = card.locator(".copy time").last();
+  await expect(end).not.toContainText("Sun");
+  // Font width decides whether both fit on one line. Neither may split or overflow.
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const copy = await card.locator(".copy").evaluate((element) => ({ client: element.clientWidth, scroll: element.scrollWidth }));
+    expect(copy.scroll).toBeLessThanOrEqual(copy.client);
+    for (const part of [left, end]) expect((await part.boundingBox())!.height).toBeLessThan(20);
+  }
+  await page.evaluate(() => window.previewSetAwayState("Paused", "active", "2026-09-01T02:01:28Z"));
+  await expect(left).toHaveText("36h left");
+  await expect(end).toContainText("Tue");
+  await page.evaluate(() => window.previewSetAwayState("Paused", "active", "2026-08-30T14:16:00Z"));
+  await page.clock.runFor(14 * 60_000 + 33_000);
+  await expect(left).toHaveText("Ending now");
+  await expect(card.getByRole("heading", { name: "Heating paused" })).toBeVisible();
+  await page.evaluate(() => window.previewSetAwayState("Schedule", "idle"));
+  await expect(card.getByRole("heading", { name: "On schedule" })).toBeVisible();
+  await expect(left).toHaveCount(0);
 });
 
 test("scenario: refused and unconfirmed direct pauses retain reported schedule and retry without a picker", async ({ page }) => {

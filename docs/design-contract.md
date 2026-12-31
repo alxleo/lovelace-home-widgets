@@ -21,7 +21,7 @@ The household Lights baseline is the Bubble Card controls with existing room gro
 Light    [power] [Ceiling · 68% ██████░░] [Adjust]
 Heating  On schedule
          Pause [15m] [30m] [1h] [2h] [Custom]
-Paused   Until Tue 15:47              [Resume schedule]
+Paused   14m 32s left · until 15:47   [Resume schedule]
 ```
 
 | Principle | Required design decision |
@@ -118,7 +118,7 @@ Custom only:
 [47 min]     until Sun 15:47           [Pause heating]
 
 Heating paused                         [Resume schedule]
-Until Sun 15:47
+14m 32s left · until 15:47
 ```
 
 | Intent | Existing card configuration | Duration defaults |
@@ -128,11 +128,11 @@ Until Sun 15:47
 
 - Pause presets are direct native actions, always visible while on schedule. The group is labelled **Pause**, and each button includes its duration. One click/tap sends exactly one request; there is no picker or Apply for common durations. These are action buttons, not selected/pressed options.
 - **Custom** expands only exact minutes, localised end time and Apply inline. It never repeats the direct presets. Close is the only dismissal. Pending keeps the requested duration and reported mode in existing rows, disables repeated requests and does not reflow the card.
-- Away retains its deliberate choose-and-apply flow and approximate logarithmic scrubber. Both intents use the existing resource, with no modal, backdrop, browser-owned countdown, duplicate duration readout or permanent range prose.
+- Away retains its deliberate choose-and-apply flow and approximate logarithmic scrubber. Both intents use the existing resource, with no modal, backdrop, duplicate duration readout or permanent range prose.
 - `duration` optionally configures `min_minutes`, `max_minutes`, `presets` and `default_minutes`. Invalid, blank or out-of-range exact input disables Apply without silently clamping the typed value. Supported bounds are whole minutes; backend policy must independently enforce them.
 - A configured backend mode entity, optionally through one attribute, is the authority for Schedule, Applying away, Away, Applying pause, Paused, Restoring and Fault. Either intent understands both active modes when a backend shares one timer. An idle timer never proves Schedule. Contradictory, missing or unknown mode-and-timer combinations render as mismatch.
 - The existing `active_entity` field remains usable when no mode entity is configured. A configured mode entity always takes precedence. Heating paused is distinct from a timer's paused state: Away/Paused require an **active** timer and valid timer-owned end time. Unknown or paused timers are mismatch.
-- Active state shows its authoritative end time and one Cancel/Resume schedule. Fault and mismatch offer the same configured recovery action. In-flight progress never replaces the reported backend mode. A service response alone does not confirm the change: controls wait for reported applying/active/restoring/schedule state, with a visible timeout. A custom Apply refusal retains the picker; a direct refusal retains the visible presets; failed resume retains the reported Fault or mismatch. Late request results cannot clear a newer request; disconnect/config change clears owned timers and pending work.
+- Active state shows the time left, its authoritative end time and one Cancel/Resume schedule. Time left is recalculated from the timer-owned end time, by the second under an hour and by the minute above it. The end time names the weekday only from a day away. Reaching zero reads **Ending now** and changes nothing else: only the reported mode ends Away or Paused. The ticking text is not a live region. Fault and mismatch offer the same configured recovery action. In-flight progress never replaces the reported backend mode. A service response alone does not confirm the change: controls wait for reported applying/active/restoring/schedule state, with a visible timeout. A custom Apply refusal retains the picker; a direct refusal retains the visible presets; failed resume retains the reported Fault or mismatch. Late request results cannot clear a newer request; disconnect/config change clears owned timers and pending work.
 - Default titles show the current mode without repeating an extra Away/Heating heading. An explicit custom title retains its meaning; the status below it still exposes the backend mode. Inputs/buttons use native semantics and 44 px targets. Escape closes the inline picker and returns focus to its disclosure.
 - Backend automation owns authorization, whole-home policy, safety setpoints, receiver readback, expiry, restart recovery, rollback and schedule restoration. The card calls configured actions only and does not assert physical success.
 
