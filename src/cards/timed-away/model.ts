@@ -108,10 +108,10 @@ export const durationLabel = (minutes: number): string => {
   return remainder === 0 ? `${hours}h` : `${hours}h ${remainder}m`;
 };
 
-export const formatEndTime = (end: Date, hass?: HomeAssistant): string => {
+export const formatEndTime = (end: Date, hass?: HomeAssistant, weekday = true): string => {
   const clock = hass?.locale?.time_format;
   return end.toLocaleString(clock === "system" ? undefined : hass?.locale?.language, {
-    weekday: "short", hour: "2-digit", minute: "2-digit",
+    weekday: weekday ? "short" : undefined, hour: "2-digit", minute: "2-digit",
     hourCycle: clock === "24" ? "h23" : clock === "12" ? "h12" : undefined,
     timeZone: hass?.locale?.time_zone === "server" ? hass.config?.time_zone : undefined,
   });
@@ -122,7 +122,17 @@ export const endLabel = (minutes: number, now = Date.now(), hass?: HomeAssistant
   return formatEndTime(end, hass);
 };
 
-export type TimedAwayMode = "schedule" | "applying-away" | "away" | "applying-pause" | "paused" | "restoring" | "fault" | "mismatch";
+// Always derived from the timer-owned end time. Reaching zero is not proof that
+// heating resumed; the backend mode still decides that.
+export const remainingLabel = (end: string, now = Date.now()): string => {
+  const seconds = Math.max(0, Math.ceil((Date.parse(end) - now) / 1000));
+  if (seconds === 0) return "Ending now";
+  if (seconds >= 3600) return `${durationLabel(Math.floor(seconds / 60))} left`;
+  if (seconds < 60) return `${seconds}s left`;
+  return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, "0")}s left`;
+};
+
+export type TimedAwayMode = "schedule"| "applying-away" | "away" | "applying-pause" | "paused" | "restoring" | "fault" | "mismatch";
 
 const normalizeMode = (value: unknown): TimedAwayMode => {
   if (typeof value !== "string") return "mismatch";

@@ -4,7 +4,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { registerCard, splitAction, type HomeAssistant, type LovelaceCardEditor } from "../../shared/home-assistant";
 import {
   authoritativeMode, durationLabel, endLabel, formatEndTime, minutesToSlider,
-  parseTimedAwayConfig, sliderToMinutes, type TimedAwayMode, type TimedAwayCardConfig,
+  parseTimedAwayConfig, remainingLabel, sliderToMinutes, type TimedAwayMode, type TimedAwayCardConfig,
 } from "./model";
 
 const ELEMENT = "alx-timed-away-card";
@@ -45,7 +45,7 @@ export class TimedAwayCard extends LitElement {
   }
   connectedCallback(): void {
     super.connectedCallback();
-    this.clock = setInterval(() => { if (this.open) this.requestUpdate(); }, 30000);
+    this.clock = setInterval(() => { if (this.open || this.active) this.requestUpdate(); }, 1000);
   }
   disconnectedCallback(): void {
     super.disconnectedCallback();
@@ -69,6 +69,7 @@ export class TimedAwayCard extends LitElement {
     if (mode !== "schedule" && !this.pending) this.open = false;
   }
   private get mode(): TimedAwayMode { return this.config && this.hass ? authoritativeMode(this.config, this.hass.states) : "mismatch"; }
+  private get active(): boolean { return this.mode === "away" || this.mode === "paused"; }
   private get pause(): boolean { return this.config?.intent === "pause"; }
   private get validDuration(): boolean {
     const minutes = Number(this.exactMinutes);
@@ -101,7 +102,7 @@ export class TimedAwayCard extends LitElement {
         <div class="summary" data-mode=${mode}>
           <div class="copy">
             <h2>${standardTitle ? title : this.config.title}</h2>
-            ${standardTitle && mode === "schedule" ? nothing : html`<span role=${mode === "fault" || mode === "mismatch" ? "alert" : nothing}>${standardTitle && (mode === "away" || mode === "paused") ? `Until ${this.formatEndsAt(endsAt)}` : this.statusText(mode, endsAt)}</span>`}
+            ${standardTitle && mode === "schedule" ? nothing : html`<span role=${mode === "fault" || mode === "mismatch" ? "alert" : nothing}>${mode === "away" || mode === "paused" ? this.renderCountdown(mode, endsAt, standardTitle) : this.statusText(mode)}</span>`}
           </div>
           ${this.renderSummaryAction(mode)}
         </div>
@@ -156,11 +157,18 @@ export class TimedAwayCard extends LitElement {
     `;
   }
 
-  private statusText(mode: TimedAwayMode, endsAt: unknown): string {
+  // authoritativeMode reports Away/Paused only with a parseable end time.
+  private renderCountdown(mode: "away" | "paused", endsAt: unknown, standardTitle: boolean) {
+    const end = String(endsAt);
+    // Beside the time left, a clock time is ambiguous only from a day away.
+    const weekday = Date.parse(end) - Date.now() >= 86_400_000;
+    const prefix = standardTitle ? "" : mode === "away" ? "Away · " : "Paused · ";
+    return html`${prefix}<time class="left">${remainingLabel(end)}</time> · <time datetime=${end}>until ${formatEndTime(new Date(end), this.hass, weekday)}</time>`;
+  }
+  private statusText(mode: TimedAwayMode): string {
     if (mode === "schedule") return "Heating follows its schedule";
     if (mode === "applying-away") return "Applying away and confirming heating";
     if (mode === "applying-pause") return "Applying pause and confirming heating";
-    if (mode === "away" || mode === "paused") return `${mode === "away" ? "Away" : "Paused"} until ${this.formatEndsAt(endsAt)}`;
     if (mode === "restoring") return "Restoring heating schedule";
     if (mode === "fault") return `${this.pause ? "Heating" : "Away"} control fault · resume schedule`;
     return "Heating state mismatch · resume schedule";
@@ -197,9 +205,6 @@ export class TimedAwayCard extends LitElement {
       this.finish(id, error instanceof Error ? error.message : "Schedule could not be resumed");
     }
   };
-  private formatEndsAt(value: unknown): string {
-    return typeof value === "string" && Number.isFinite(Date.parse(value)) ? formatEndTime(new Date(value), this.hass) : "the saved end time";
-  }
   getCardSize(): number { return this.open ? this.pause ? 4 : 6 : 2; }
   getGridOptions() { return { columns: "full", rows: "auto" }; }
 
@@ -211,6 +216,8 @@ export class TimedAwayCard extends LitElement {
     h2,p { margin:0; }
     h2 { font-size:16px; }
     .copy span { display:block; margin-top:3px; color:var(--secondary-text-color,#aaa); font-size:12px; }
+    .copy time { white-space:nowrap; }
+    .copy .left { color:var(--primary-text-color,#f5f5f5); font-weight:600; font-variant-numeric:tabular-nums; }
     button { min-height:44px; border:1px solid var(--divider-color,#444); border-radius:10px; padding:0 12px; color:inherit; background:transparent; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
     .apply,.summary .open { color:#151515; border-color:var(--primary-color,#ff9f32); background:var(--primary-color,#ff9f32); }
     .summary .open[aria-expanded="true"] { color:inherit; border-color:var(--divider-color,#444); background:transparent; }

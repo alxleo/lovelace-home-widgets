@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authoritativeMode, durationLabel, endLabel, minutesToSlider, parseTimedAwayConfig, sliderToMinutes } from "../src/cards/timed-away/model";
+import { authoritativeMode, durationLabel, endLabel, minutesToSlider, parseTimedAwayConfig, remainingLabel, sliderToMinutes } from "../src/cards/timed-away/model";
 import type { HassState } from "../src/shared/home-assistant";
 
 describe("timed away", () => {
@@ -12,6 +12,15 @@ describe("timed away", () => {
       expect(Math.abs(sliderToMinutes(minutesToSlider(minutes)) - minutes)).toBeLessThanOrEqual(30);
     }
     expect(endLabel(60, Date.parse("2026-08-30T14:00:00Z"))).toMatch(/:00/);
+  });
+
+  it("scenario: remaining time counts in seconds under an hour, minutes above it, and never goes negative", () => {
+    const now = Date.parse("2026-08-30T14:00:00Z");
+    const left = (seconds: number): string => remainingLabel(new Date(now + seconds * 1000).toISOString(), now);
+    expect([30_600, 3_660, 3_600].map(left)).toEqual(["8h 30m left", "1h 1m left", "1h left"]);
+    expect([3_599, 872, 65, 60].map(left)).toEqual(["59m 59s left", "14m 32s left", "1m 05s left", "1m 00s left"]);
+    expect([59, 0.4].map(left)).toEqual(["59s left", "1s left"]);
+    expect([0, -30].map(left)).toEqual(["Ending now", "Ending now"]);
   });
 
   it("scenario: pause durations support quick presets, exact short pauses and configured bounds", () => {
