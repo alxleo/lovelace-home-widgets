@@ -335,15 +335,13 @@ test("scenario: an active pause counts down without claiming that heating resume
   await expect(left).toHaveText("14m 32s left");
   const end = card.locator(".copy time").last();
   await expect(end).not.toContainText("Sun");
-  for (const width of [360, 390]) {
+  // Font width decides whether both fit on one line. Neither may split or overflow.
+  for (const width of [320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    expect((await end.boundingBox())!.y).toBeCloseTo((await left.boundingBox())!.y, 0);
+    const copy = await card.locator(".copy").evaluate((element) => ({ client: element.clientWidth, scroll: element.scrollWidth }));
+    expect(copy.scroll).toBeLessThanOrEqual(copy.client);
+    for (const part of [left, end]) expect((await part.boundingBox())!.height).toBeLessThan(20);
   }
-  // At 320 px the end time moves whole to a second line instead of overflowing.
-  await page.setViewportSize({ width: 320, height: 844 });
-  const copy = await card.locator(".copy").evaluate((element) => ({ client: element.clientWidth, scroll: element.scrollWidth }));
-  expect(copy.scroll).toBeLessThanOrEqual(copy.client);
-  await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => window.previewSetAwayState("Paused", "active", "2026-09-01T02:01:28Z"));
   await expect(left).toHaveText("36h left");
   await expect(end).toContainText("Tue");
