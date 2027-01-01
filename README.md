@@ -4,7 +4,9 @@ Mobile-first Home Assistant dashboard cards distributed as one HACS Dashboard pl
 
 ![Fictional mobile heating-history preview](https://github.com/alxleo/lovelace-home-widgets/releases/download/v0.1.0/history-day-now-dark.png)
 
-Visual changes require the human owner's explicit approval of comparable before/after views before merge or deployment; see the [design contract](docs/design-contract.md#visual-approval-and-beforeafter-evidence). Approved comparison images are embedded in [release notes](https://github.com/alxleo/lovelace-home-widgets/releases), not uploaded as downloadable image assets. Releases attach the installable JavaScript bundle only.
+Visual changes require the human owner's explicit approval of comparable before/after views before merge or deployment; see the [design contract](docs/design-contract.md#visual-approval-and-beforeafter-evidence). The pictures are in the pull requests that the [release notes](https://github.com/alxleo/lovelace-home-widgets/releases) link to. Releases attach the installable JavaScript bundle only.
+
+Merging a change to that bundle publishes the next patch version automatically, once CI passes on `main`.
 
 ## Install
 
