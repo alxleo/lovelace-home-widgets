@@ -60,3 +60,37 @@ jobs:
         with:
           category: plugin
           comment: false
+
+  # The owner approves a change by approving its pull request, so a merge that
+  # changes the installable file publishes the next version by itself.
+  publish:
+    if: github.event_name == 'push'
+    needs: [check, hacs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: publish
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v4
+        with:
+          persist-credentials: false
+      - name: Publish the next version when the installable file changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" != "$GITHUB_SHA" ]; then
+            echo "main has moved on. The newer commit's run publishes both changes."
+            exit 0
+          fi
+          last=$(gh release view --json tagName --jq .tagName)
+          gh release download "$last" --pattern alx-home-widgets.js --output "$RUNNER_TEMP/published.js"
+          if cmp -s dist/alx-home-widgets.js "$RUNNER_TEMP/published.js"; then
+            echo "$last already has this file. Nothing to publish."
+            exit 0
+          fi
+          next="${last%.*}.$((${last##*.} + 1))"
+          gh release create "$next" dist/alx-home-widgets.js --target "$GITHUB_SHA" --title "$next" --generate-notes --notes-start-tag "$last" --latest

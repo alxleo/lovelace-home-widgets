@@ -1,0 +1,5 @@
+# Release notes list the merged pull requests. Dependency updates don't change what people install.
+changelog:
+  exclude:
+    authors:
+      - renovate[bot]
